@@ -38,6 +38,8 @@ myv search ContextVault >/dev/null
 myv new >/dev/null
 myv log >/dev/null
 myv repo >/dev/null
+myv doctor --lang en | grep -F "ContextVault doctor" >/dev/null
+CONTEXTVAULT_LANG=zh-CN myv lint | grep -F "ContextVault 规范检查" >/dev/null
 myv codex | grep -F "Use $repo as my ContextVault memory vault" >/dev/null
 myv claude | grep -F "CLAUDE.md" >/dev/null
 
@@ -51,6 +53,13 @@ grep -E "Refusing to (sync with uncommitted changes|push to the public template 
 "$repo/bin/install-contextvault" --uninstall >/dev/null
 [[ ! -e "$CONTEXTVAULT_BIN_DIR/myv" ]]
 [[ ! -e "$CONTEXTVAULT_BIN_DIR/contextvault" ]]
+
+init_repo="$tmp/init-vault"
+mkdir -p "$init_repo"
+rsync -a --exclude='.git' "$repo/" "$init_repo/"
+CONTEXTVAULT_DIR="$init_repo" "$repo/bin/contextvault" init "Smoke Project" --lang en >/dev/null
+[[ -f "$init_repo/projects/smoke-project.md" ]]
+grep -F "# Smoke Project" "$init_repo/projects/smoke-project.md" >/dev/null
 
 if command -v pwsh >/dev/null 2>&1; then
   ps_tmp="$tmp/pwsh"
@@ -67,6 +76,8 @@ if command -v pwsh >/dev/null 2>&1; then
       & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" path | Select-String -SimpleMatch "$env:CONTEXTVAULT_DIR" | Out-Null
       & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" index | Select-String -SimpleMatch "ContextVault Index" | Out-Null
       & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" search ContextVault | Out-Null
+      & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" doctor --lang en | Select-String -SimpleMatch "ContextVault doctor" | Out-Null
+      & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" lint --lang zh-CN | Select-String -SimpleMatch "ContextVault 规范检查" | Out-Null
       & "$env:CONTEXTVAULT_DIR/bin/install-contextvault.ps1" -Uninstall | Out-Null
     '
 fi

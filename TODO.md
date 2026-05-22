@@ -15,6 +15,7 @@ Keep this file short. Move project-specific tasks into `projects/` once a projec
 
 ## Done
 
+- [x] Add bilingual CLI foundation with `init`, `doctor`, and `lint`.
 - [x] Harden public-template docs, install safety, sync safety, and smoke tests.
 - [x] Install ContextVault locally with `bin/install-contextvault`.
 - [x] Initialize clean ContextVault.

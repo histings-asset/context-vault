@@ -34,6 +34,7 @@ Do not store:
 
 - Prefer updating existing notes over creating duplicates.
 - Keep notes concise, dated, and easy to scan.
+- Match the user's working language when writing new memory. If a note already has a primary language, keep using that language.
 - Put project-specific details under `projects/`.
 - Put reusable procedures under `workflows/`.
 - Put cross-project decisions under `decisions/`.

@@ -138,7 +138,7 @@ The agent should read `AGENTS.md`, then `INDEX.md`, then only task-relevant file
 1. Create your first project note:
 
    ```bash
-   cp templates/project.md projects/my-project.md
+   myv init my-project
    ```
 
 2. Fill in purpose, location, current state, and next actions.
@@ -154,6 +154,9 @@ The agent should read `AGENTS.md`, then `INDEX.md`, then only task-relevant file
 
 ```bash
 myv                 # path, git status, and agent prompt
+myv init [project]  # check structure and optionally create a project note
+myv doctor          # check vault health and setup safety
+myv lint            # check memory hygiene and note structure
 myv path            # print vault path
 myv status          # git status
 myv index           # print routing index
@@ -161,6 +164,13 @@ myv search <query>  # search Markdown notes
 myv new             # recently changed files
 myv log             # recent commits
 myv sync            # pull then push, with safety checks
+```
+
+Use `--lang en` or `--lang zh-CN` to choose CLI output language:
+
+```bash
+myv doctor --lang zh-CN
+CONTEXTVAULT_LANG=zh-CN myv lint
 ```
 
 On Windows PowerShell the installed command is also `myv`; if the install directory is not in `PATH`, run:
@@ -186,6 +196,7 @@ If PowerShell is available, the smoke test also checks the Windows scripts.
 - Use logs for traceability, not as default context.
 - Never store secrets, tokens, credentials, private keys, or sensitive personal data.
 - Prefer updating existing notes over creating duplicates.
+- Match the working language of the existing note or user request.
 - Commit meaningful memory updates.
 
 ## License

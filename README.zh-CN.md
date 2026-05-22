@@ -138,7 +138,7 @@ Agent 应该先读 `AGENTS.md`，再读 `INDEX.md`，然后只读取和当前任
 1. 创建第一个项目笔记：
 
    ```bash
-   cp templates/project.md projects/my-project.md
+   myv init my-project
    ```
 
 2. 填写项目目的、位置、当前状态和下一步行动。
@@ -154,6 +154,9 @@ Agent 应该先读 `AGENTS.md`，再读 `INDEX.md`，然后只读取和当前任
 
 ```bash
 myv                 # 显示路径、git 状态和 Agent 提示词
+myv init [project]  # 检查结构，并可选创建项目笔记
+myv doctor          # 检查 vault 健康状态和安装安全性
+myv lint            # 检查记忆卫生和笔记结构
 myv path            # 输出 vault 路径
 myv status          # 查看 git 状态
 myv index           # 打印路由索引
@@ -161,6 +164,13 @@ myv search <query>  # 搜索 Markdown 笔记
 myv new             # 最近变更的文件
 myv log             # 最近提交
 myv sync            # 拉取后推送，带安全检查
+```
+
+使用 `--lang en` 或 `--lang zh-CN` 可以指定 CLI 输出语言：
+
+```bash
+myv doctor --lang zh-CN
+CONTEXTVAULT_LANG=zh-CN myv lint
 ```
 
 Windows PowerShell 安装后的命令同样是 `myv`；如果安装目录还没加入 `PATH`，可以这样运行：
@@ -186,6 +196,7 @@ test/smoke.sh
 - logs 用来保留历史痕迹，不作为默认上下文。
 - 不要保存 secrets、token、凭证、私钥或敏感个人信息。
 - 优先更新已有笔记，不要轻易制造重复文件。
+- 写入记忆时，跟随用户或既有笔记的主要语言。
 - 有意义的记忆更新应该提交到 Git。
 
 ## 许可证

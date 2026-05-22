@@ -41,12 +41,137 @@ find_vault() {
 VAULT="$(find_vault)"
 REMOTE="$(git -C "$VAULT" remote get-url origin 2>/dev/null || echo "https://github.com/histings-asset/context-vault")"
 
+normalize_lang() {
+  case "${1:-}" in
+    zh|zh_CN|zh-CN|zh_Hans|zh-Hans|cn|CN)
+      echo "zh-CN"
+      ;;
+    *)
+      echo "en"
+      ;;
+  esac
+}
+
+detect_lang() {
+  if [[ -n "${CONTEXTVAULT_LANG:-}" ]]; then
+    normalize_lang "$CONTEXTVAULT_LANG"
+    return
+  fi
+
+  case "${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}" in
+    zh*|ZH*)
+      echo "zh-CN"
+      ;;
+    *)
+      echo "en"
+      ;;
+  esac
+}
+
+LANG_CODE="$(detect_lang)"
+POSITIONAL_ARGS=()
+
+parse_common_args() {
+  POSITIONAL_ARGS=()
+  while [[ "$#" -gt 0 ]]; do
+    case "$1" in
+      --lang)
+        if [[ -z "${2:-}" ]]; then
+          echo "Usage: myv <command> --lang <en|zh-CN>" >&2
+          exit 2
+        fi
+        LANG_CODE="$(normalize_lang "$2")"
+        shift 2
+        ;;
+      --lang=*)
+        LANG_CODE="$(normalize_lang "${1#--lang=}")"
+        shift
+        ;;
+      *)
+        POSITIONAL_ARGS+=("$1")
+        shift
+        ;;
+    esac
+  done
+}
+
+msg() {
+  local key="$1"
+  case "$LANG_CODE:$key" in
+    zh-CN:health_title) echo "ContextVault 健康检查" ;;
+    zh-CN:lint_title) echo "ContextVault 规范检查" ;;
+    zh-CN:init_title) echo "ContextVault 初始化" ;;
+    zh-CN:ok) echo "OK" ;;
+    zh-CN:warn) echo "WARN" ;;
+    zh-CN:fail) echo "FAIL" ;;
+    zh-CN:missing_required) echo "缺少必要文件" ;;
+    zh-CN:git_ok) echo "Git 仓库可用" ;;
+    zh-CN:git_missing) echo "当前 vault 不是 Git 仓库" ;;
+    zh-CN:dirty) echo "有未提交变更" ;;
+    zh-CN:clean) echo "工作区干净" ;;
+    zh-CN:public_remote) echo "远端仍指向公开模板仓库，真实记忆建议改成私有远端或只保存在本地" ;;
+    zh-CN:remote_ok) echo "远端未指向公开模板仓库" ;;
+    zh-CN:rg_missing) echo "未安装 rg，将使用较慢的内置搜索" ;;
+    zh-CN:rg_ok) echo "rg 可用" ;;
+    zh-CN:templates_ok) echo "中英文模板可用" ;;
+    zh-CN:templates_missing) echo "缺少中英文模板目录" ;;
+    zh-CN:no_issues) echo "未发现需要处理的问题" ;;
+    zh-CN:root_too_long) echo "根目录说明文件偏长" ;;
+    zh-CN:project_too_long) echo "项目文件偏长，建议拆分到项目子目录" ;;
+    zh-CN:inbox_dirty) echo "inbox 里还有未归类内容" ;;
+    zh-CN:todo_busy) echo "TODO active 项偏多，建议下沉到项目文件" ;;
+    zh-CN:duplicate_titles) echo "发现重复一级标题" ;;
+    zh-CN:init_existing) echo "基础目录和文件已存在" ;;
+    zh-CN:init_project_created) echo "已创建项目笔记" ;;
+    zh-CN:init_project_exists) echo "项目笔记已存在" ;;
+    zh-CN:init_next) echo "下一步：编辑项目笔记，然后对 Agent 说：Use ContextVault for this project." ;;
+    zh-CN:unknown) echo "未知命令" ;;
+    *:health_title) echo "ContextVault doctor" ;;
+    *:lint_title) echo "ContextVault lint" ;;
+    *:init_title) echo "ContextVault init" ;;
+    *:ok) echo "OK" ;;
+    *:warn) echo "WARN" ;;
+    *:fail) echo "FAIL" ;;
+    *:missing_required) echo "Missing required file" ;;
+    *:git_ok) echo "Git checkout is available" ;;
+    *:git_missing) echo "Vault is not a Git checkout" ;;
+    *:dirty) echo "Working tree has uncommitted changes" ;;
+    *:clean) echo "Working tree is clean" ;;
+    *:public_remote) echo "Remote still points at the public template repository; use a private remote or local-only checkout for real memory" ;;
+    *:remote_ok) echo "Remote does not point at the public template repository" ;;
+    *:rg_missing) echo "rg is not installed; slower built-in search will be used" ;;
+    *:rg_ok) echo "rg is available" ;;
+    *:templates_ok) echo "English and Chinese templates are available" ;;
+    *:templates_missing) echo "Missing English or Chinese template directories" ;;
+    *:no_issues) echo "No issues found" ;;
+    *:root_too_long) echo "Root instruction file is getting long" ;;
+    *:project_too_long) echo "Project file is getting long; split details into a project subfolder" ;;
+    *:inbox_dirty) echo "Inbox still has unsorted content" ;;
+    *:todo_busy) echo "TODO has many active items; move project-specific work into project notes" ;;
+    *:duplicate_titles) echo "Duplicate H1 titles found" ;;
+    *:init_existing) echo "Base directories and files already exist" ;;
+    *:init_project_created) echo "Created project note" ;;
+    *:init_project_exists) echo "Project note already exists" ;;
+    *:init_next) echo "Next: edit the project note, then tell your agent: Use ContextVault for this project." ;;
+    *:unknown) echo "Unknown command" ;;
+  esac
+}
+
+report() {
+  local level="$1"
+  local text="$2"
+  printf '[%s] %s\n' "$(msg "$level")" "$text"
+}
+
 usage() {
   cat <<'EOF'
 contextvault / myv - Markdown memory vault helper
 
 Usage:
   myv                      Show path, git status, and prompt
+  myv init [project]        Initialize/check vault structure and optionally create a project note
+  myv doctor                Check vault health and setup safety
+  myv lint                  Check memory hygiene and note structure
   myv path                 Print vault path
   myv open                 Open vault in Finder
   myv status               Show git status
@@ -58,6 +183,9 @@ Usage:
   myv codex                Print Codex prompt
   myv claude               Print Claude prompt
   myv repo                 Print remote URL
+
+Options:
+  --lang <en|zh-CN>         Output language, default follows CONTEXTVAULT_LANG or system locale
 EOF
 }
 
@@ -196,8 +324,166 @@ EOF
   git -C "$VAULT" push
 }
 
+required_file_check() {
+  local missing=0
+  local file
+  for file in AGENTS.md INDEX.md TODO.md; do
+    if [[ ! -f "$VAULT/$file" ]]; then
+      report fail "$(msg missing_required): $file"
+      missing=1
+    fi
+  done
+  return "$missing"
+}
+
+doctor_vault() {
+  echo "$(msg health_title)"
+  echo
+
+  local failures=0
+  if required_file_check; then
+    report ok "AGENTS.md, INDEX.md, TODO.md"
+  else
+    failures=1
+  fi
+
+  if git -C "$VAULT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    report ok "$(msg git_ok)"
+    if [[ -n "$(git -C "$VAULT" status --porcelain)" ]]; then
+      report warn "$(msg dirty)"
+    else
+      report ok "$(msg clean)"
+    fi
+  else
+    report fail "$(msg git_missing)"
+    failures=1
+  fi
+
+  if [[ "$REMOTE" == *"github.com/histings-asset/context-vault"* ]]; then
+    report warn "$(msg public_remote): $REMOTE"
+  else
+    report ok "$(msg remote_ok)"
+  fi
+
+  if command -v rg >/dev/null 2>&1; then
+    report ok "$(msg rg_ok)"
+  else
+    report warn "$(msg rg_missing)"
+  fi
+
+  if [[ -d "$VAULT/templates/en" && -d "$VAULT/templates/zh-CN" ]]; then
+    report ok "$(msg templates_ok)"
+  else
+    report warn "$(msg templates_missing)"
+  fi
+
+  return "$failures"
+}
+
+lint_vault() {
+  echo "$(msg lint_title)"
+  echo
+
+  local issues=0
+  local file lines active_count duplicate_titles
+
+  for file in AGENTS.md INDEX.md TODO.md CLAUDE.md; do
+    [[ -f "$VAULT/$file" ]] || continue
+    lines="$(wc -l < "$VAULT/$file" | tr -d ' ')"
+    case "$file" in
+      AGENTS.md) [[ "$lines" -le 200 ]] || { report warn "$(msg root_too_long): $file ($lines lines)"; issues=1; } ;;
+      INDEX.md) [[ "$lines" -le 120 ]] || { report warn "$(msg root_too_long): $file ($lines lines)"; issues=1; } ;;
+      TODO.md) [[ "$lines" -le 120 ]] || { report warn "$(msg root_too_long): $file ($lines lines)"; issues=1; } ;;
+      CLAUDE.md) [[ "$lines" -le 120 ]] || { report warn "$(msg root_too_long): $file ($lines lines)"; issues=1; } ;;
+    esac
+  done
+
+  while IFS= read -r file; do
+    lines="$(wc -l < "$file" | tr -d ' ')"
+    if [[ "$lines" -gt 150 ]]; then
+      report warn "$(msg project_too_long): ${file#$VAULT/} ($lines lines)"
+      issues=1
+    fi
+  done < <(find "$VAULT/projects" -maxdepth 1 -type f -name '*.md' ! -name 'README.md' 2>/dev/null)
+
+  if [[ -f "$VAULT/inbox/README.md" ]] && ! grep -q '^- None\.$' "$VAULT/inbox/README.md"; then
+    report warn "$(msg inbox_dirty): inbox/README.md"
+    issues=1
+  fi
+
+  if [[ -f "$VAULT/TODO.md" ]]; then
+    active_count="$(awk '
+      /^## Active/ { active=1; next }
+      /^## / { active=0 }
+      active && /^- \[ \]/ { count++ }
+      END { print count + 0 }
+    ' "$VAULT/TODO.md")"
+    if [[ "$active_count" -gt 10 ]]; then
+      report warn "$(msg todo_busy): $active_count"
+      issues=1
+    fi
+  fi
+
+  duplicate_titles="$(
+    find "$VAULT/projects" "$VAULT/decisions" "$VAULT/workflows" "$VAULT/people" "$VAULT/references" "$VAULT/inbox" -type f -name '*.md' -print0 2>/dev/null |
+      xargs -0 awk '/^# / { print substr($0, 3); nextfile }' |
+      sort | uniq -d
+  )"
+  if [[ -n "$duplicate_titles" ]]; then
+    report warn "$(msg duplicate_titles):"
+    printf '%s\n' "$duplicate_titles" | sed 's/^/  - /'
+    issues=1
+  fi
+
+  if [[ "$issues" -eq 0 ]]; then
+    report ok "$(msg no_issues)"
+  fi
+  return 0
+}
+
+slugify_project_name() {
+  echo "$1" |
+    tr '[:upper:]' '[:lower:]' |
+    sed -E 's/[[:space:]]+/-/g; s#[/\\:*?"<>|]+#-#g; s/^-+//; s/-+$//' |
+    sed 's/^$/my-project/'
+}
+
+init_vault() {
+  echo "$(msg init_title)"
+  echo
+
+  mkdir -p "$VAULT"/{archive,decisions,inbox,logs,people,projects,references,templates,workflows}
+  report ok "$(msg init_existing)"
+
+  local project_name="${POSITIONAL_ARGS[0]:-}"
+  if [[ -n "$project_name" ]]; then
+    local slug target template today
+    slug="$(slugify_project_name "$project_name")"
+    target="$VAULT/projects/$slug.md"
+    template="$VAULT/templates/$LANG_CODE/project.md"
+    [[ -f "$template" ]] || template="$VAULT/templates/en/project.md"
+    today="$(date '+%Y-%m-%d')"
+
+    if [[ -f "$target" ]]; then
+      report warn "$(msg init_project_exists): projects/$slug.md"
+    else
+      sed "s/YYYY-MM-DD/$today/g; 1s/.*/# $project_name/" "$template" > "$target"
+      report ok "$(msg init_project_created): projects/$slug.md"
+    fi
+  fi
+
+  echo
+  doctor_vault || true
+  echo
+  echo "$(msg init_next)"
+}
+
 cmd="${1:-default}"
-arg="${2:-}"
+if [[ "$#" -gt 0 ]]; then
+  shift
+fi
+parse_common_args "$@"
+arg="${POSITIONAL_ARGS[0]:-}"
 
 case "$cmd" in
   default)
@@ -207,6 +493,15 @@ case "$cmd" in
     git -C "$VAULT" status --short --branch
     echo
     print_prompt
+    ;;
+  init)
+    init_vault
+    ;;
+  doctor)
+    doctor_vault
+    ;;
+  lint)
+    lint_vault
     ;;
   path)
     echo "$VAULT"
@@ -251,7 +546,7 @@ EOF
     usage
     ;;
   *)
-    echo "Unknown command: $cmd" >&2
+    echo "$(msg unknown): $cmd" >&2
     echo >&2
     usage >&2
     exit 2

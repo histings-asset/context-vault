@@ -48,6 +48,9 @@ Remove files installed by the current checkout:
 
 ```bash
 myv path
+myv init my-project
+myv doctor
+myv lint
 myv status
 myv index
 myv search project
@@ -58,6 +61,8 @@ myv claude
 ```
 
 `contextvault` is the long command; `myv` is the short alias.
+
+Use `--lang en` or `--lang zh-CN` to choose output language.
 
 ## Agent Trigger
 
