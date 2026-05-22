@@ -2,6 +2,8 @@
 
 Use this after a valuable conversation, project update, meeting, or research task.
 
+For Claude-specific legacy session migration, see `../docs/claude-usage.md`.
+
 Prompt:
 
 ```text

@@ -133,6 +133,8 @@ Use my memory vault.
 
 The agent should read `AGENTS.md`, then `INDEX.md`, then only task-relevant files.
 
+For detailed Claude and legacy-session migration instructions, see [Using ContextVault With Claude](docs/claude-usage.md).
+
 ## 5 Minute Quickstart
 
 1. Create your first project note:

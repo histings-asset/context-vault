@@ -133,6 +133,8 @@ Use my memory vault.
 
 Agent 应该先读 `AGENTS.md`，再读 `INDEX.md`，然后只读取和当前任务相关的文件。
 
+关于 Claude 和老会话迁移的详细说明，见 [在 Claude 中使用 ContextVault](docs/claude-usage.zh-CN.md)。
+
 ## 5 分钟快速开始
 
 1. 创建第一个项目笔记：

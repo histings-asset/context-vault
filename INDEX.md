@@ -12,6 +12,7 @@ This is the fast routing file for agents. Read this after `AGENTS.md`, then open
 - Workflows: `workflows/README.md`
 - References: `references/README.md`
 - Templates: `templates/`
+- Claude usage and legacy-session migration: `docs/claude-usage.md`
 
 ## Routing
 
@@ -19,6 +20,7 @@ This is the fast routing file for agents. Read this after `AGENTS.md`, then open
 | --- | --- |
 | Start or continue a project | `projects/README.md`, then the project file |
 | Remember something from a conversation | `workflows/memory-update.md` |
+| Import or summarize an old Claude session | `docs/claude-usage.md`, then `workflows/memory-update.md` |
 | Weekly cleanup | `workflows/weekly-review.md` |
 | A project note is getting too large | `workflows/project-splitting.md` |
 | Understand a past decision | `decisions/README.md` |
