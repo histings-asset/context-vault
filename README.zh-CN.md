@@ -41,7 +41,9 @@ references/               稳定来源、研究笔记和资料链接
 templates/                可复制的笔记模板
 archive/                  不活跃但仍保留的上下文
 bin/contextvault          本地辅助命令
+bin/contextvault.ps1      Windows PowerShell 辅助命令
 bin/install-contextvault  命令和 skill 安装脚本
+bin/install-contextvault.ps1  Windows PowerShell 安装脚本
 codex/skills/             Codex skill 源文件
 claude/skills/            Claude skill 源文件
 claude/commands/          Claude Code slash command 源文件
@@ -52,8 +54,18 @@ claude/commands/          Claude Code slash command 源文件
 ### 前置依赖
 
 - Git
-- Bash
-- `rg` / ripgrep 可以让搜索更快。如果没有安装，`myv search` 会自动降级使用 `grep`。
+- macOS / Linux：Bash
+- Windows：PowerShell 5+ 或 PowerShell 7+
+- `rg` / ripgrep 可以让搜索更快。如果没有安装，`myv search` 会自动降级使用平台内置搜索。
+
+### 平台支持
+
+ContextVault 支持：
+
+- macOS + Bash
+- Linux + Bash
+- Windows + PowerShell，也就是不装 WSL 的普通 PowerShell 终端
+- Windows + WSL / Git Bash，此时使用 Bash 安装脚本即可
 
 ### 重要提醒：先决定私人记忆放在哪里
 
@@ -65,12 +77,20 @@ claude/commands/          Claude Code slash command 源文件
 - fork 或复制成一个私有仓库。
 - 使用 `myv sync` 之前，先把 `origin` 改成你自己的私有远程仓库。
 
-克隆模板：
+macOS / Linux 克隆模板：
 
 ```bash
 mkdir -p ~/Documents
 git clone https://github.com/histings-asset/context-vault.git ~/Documents/context-vault
 ~/Documents/context-vault/bin/install-contextvault
+```
+
+Windows PowerShell 克隆模板：
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\Documents" | Out-Null
+git clone https://github.com/histings-asset/context-vault.git "$HOME\Documents\context-vault"
+& "$HOME\Documents\context-vault\bin\install-contextvault.ps1"
 ```
 
 验证安装：
@@ -89,7 +109,13 @@ myv claude
 ~/Documents/context-vault/bin/install-contextvault --dry-run
 ```
 
-需要明确覆盖已有文件时使用 `--force`；需要移除当前 checkout 安装的文件时使用 `--uninstall`。
+Windows PowerShell：
+
+```powershell
+& "$HOME\Documents\context-vault\bin\install-contextvault.ps1" -DryRun
+```
+
+需要明确覆盖已有文件时使用 `--force` / `-Force`；需要移除当前 checkout 安装的文件时使用 `--uninstall` / `-Uninstall`。
 
 ## 在 Agent 里使用
 
@@ -137,6 +163,12 @@ myv log             # 最近提交
 myv sync            # 拉取后推送，带安全检查
 ```
 
+Windows PowerShell 安装后的命令同样是 `myv`；如果安装目录还没加入 `PATH`，可以这样运行：
+
+```powershell
+& "$HOME\.contextvault\bin\myv.cmd" status
+```
+
 ## 开发
 
 修改脚本前后可以跑 smoke test：
@@ -144,6 +176,8 @@ myv sync            # 拉取后推送，带安全检查
 ```bash
 test/smoke.sh
 ```
+
+如果当前机器安装了 PowerShell，smoke test 也会检查 Windows 脚本。
 
 ## 原则
 

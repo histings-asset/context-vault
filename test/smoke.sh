@@ -16,6 +16,12 @@ mkdir -p "$HOME" "$CONTEXTVAULT_BIN_DIR"
 
 bash -n "$repo/bin/contextvault" "$repo/bin/myv" "$repo/bin/install-contextvault"
 
+[[ -f "$repo/bin/contextvault.ps1" ]]
+[[ -f "$repo/bin/myv.ps1" ]]
+[[ -f "$repo/bin/install-contextvault.ps1" ]]
+[[ -f "$repo/bin/contextvault.cmd" ]]
+[[ -f "$repo/bin/myv.cmd" ]]
+
 "$repo/bin/install-contextvault" --dry-run >/dev/null
 "$repo/bin/install-contextvault" >/dev/null
 
@@ -45,5 +51,24 @@ grep -E "Refusing to (sync with uncommitted changes|push to the public template 
 "$repo/bin/install-contextvault" --uninstall >/dev/null
 [[ ! -e "$CONTEXTVAULT_BIN_DIR/myv" ]]
 [[ ! -e "$CONTEXTVAULT_BIN_DIR/contextvault" ]]
+
+if command -v pwsh >/dev/null 2>&1; then
+  ps_tmp="$tmp/pwsh"
+  mkdir -p "$ps_tmp/home" "$ps_tmp/bin"
+  CONTEXTVAULT_DIR="$repo" \
+  CONTEXTVAULT_BIN_DIR="$ps_tmp/bin" \
+  CODEX_HOME="$ps_tmp/codex" \
+  CLAUDE_HOME="$ps_tmp/claude" \
+  USERPROFILE="$ps_tmp/home" \
+    pwsh -NoProfile -ExecutionPolicy Bypass -Command '
+      $ErrorActionPreference = "Stop"
+      & "$env:CONTEXTVAULT_DIR/bin/install-contextvault.ps1" -DryRun | Out-Null
+      & "$env:CONTEXTVAULT_DIR/bin/install-contextvault.ps1" | Out-Null
+      & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" path | Select-String -SimpleMatch "$env:CONTEXTVAULT_DIR" | Out-Null
+      & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" index | Select-String -SimpleMatch "ContextVault Index" | Out-Null
+      & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" search ContextVault | Out-Null
+      & "$env:CONTEXTVAULT_DIR/bin/install-contextvault.ps1" -Uninstall | Out-Null
+    '
+fi
 
 echo "smoke ok"

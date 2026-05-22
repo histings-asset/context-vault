@@ -41,7 +41,9 @@ references/               Stable source notes and research
 templates/                Copyable note templates
 archive/                  Inactive but preserved context
 bin/contextvault          Local helper command
+bin/contextvault.ps1      Windows PowerShell helper command
 bin/install-contextvault  Installer for commands and skills
+bin/install-contextvault.ps1  Windows PowerShell installer
 codex/skills/             Codex skill source
 claude/skills/            Claude skill source
 claude/commands/          Claude Code slash command source
@@ -52,8 +54,18 @@ claude/commands/          Claude Code slash command source
 ### Prerequisites
 
 - Git
-- Bash
-- `rg` / ripgrep for faster search. `myv search` falls back to `grep` if `rg` is unavailable.
+- macOS / Linux: Bash
+- Windows: PowerShell 5+ or PowerShell 7+
+- `rg` / ripgrep for faster search. `myv search` falls back to built-in platform search if `rg` is unavailable.
+
+### Platform Support
+
+ContextVault supports:
+
+- macOS with Bash
+- Linux with Bash
+- Windows with PowerShell, including normal PowerShell terminals without WSL
+- Windows with WSL or Git Bash through the Bash installer
 
 ### Important: choose where your private memory lives
 
@@ -65,12 +77,20 @@ Recommended options:
 - Fork or copy it into a private repository.
 - Change `origin` before using `myv sync`.
 
-Clone the template:
+Clone the template on macOS / Linux:
 
 ```bash
 mkdir -p ~/Documents
 git clone https://github.com/histings-asset/context-vault.git ~/Documents/context-vault
 ~/Documents/context-vault/bin/install-contextvault
+```
+
+Clone the template on Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\Documents" | Out-Null
+git clone https://github.com/histings-asset/context-vault.git "$HOME\Documents\context-vault"
+& "$HOME\Documents\context-vault\bin\install-contextvault.ps1"
 ```
 
 Verify:
@@ -89,7 +109,13 @@ If you already have Codex or Claude skills/commands with the same names, preview
 ~/Documents/context-vault/bin/install-contextvault --dry-run
 ```
 
-Use `--force` to overwrite existing files intentionally, or `--uninstall` to remove files installed by this checkout.
+On Windows PowerShell:
+
+```powershell
+& "$HOME\Documents\context-vault\bin\install-contextvault.ps1" -DryRun
+```
+
+Use `--force` / `-Force` to overwrite existing files intentionally, or `--uninstall` / `-Uninstall` to remove files installed by this checkout.
 
 ## Use With Agents
 
@@ -137,6 +163,12 @@ myv log             # recent commits
 myv sync            # pull then push, with safety checks
 ```
 
+On Windows PowerShell the installed command is also `myv`; if the install directory is not in `PATH`, run:
+
+```powershell
+& "$HOME\.contextvault\bin\myv.cmd" status
+```
+
 ## Development
 
 Run the smoke test before changing scripts:
@@ -144,6 +176,8 @@ Run the smoke test before changing scripts:
 ```bash
 test/smoke.sh
 ```
+
+If PowerShell is available, the smoke test also checks the Windows scripts.
 
 ## Principles
 

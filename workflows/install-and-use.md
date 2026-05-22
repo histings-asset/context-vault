@@ -4,16 +4,32 @@
 
 For a real memory vault, prefer a private repository or local-only checkout. This public repository is a template.
 
+macOS / Linux:
+
 ```bash
 mkdir -p ~/Documents
 git clone https://github.com/histings-asset/context-vault.git ~/Documents/context-vault
 ~/Documents/context-vault/bin/install-contextvault
 ```
 
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force "$HOME\Documents" | Out-Null
+git clone https://github.com/histings-asset/context-vault.git "$HOME\Documents\context-vault"
+& "$HOME\Documents\context-vault\bin\install-contextvault.ps1"
+```
+
 Preview install actions without changing files:
 
 ```bash
 ~/Documents/context-vault/bin/install-contextvault --dry-run
+```
+
+Windows PowerShell:
+
+```powershell
+& "$HOME\Documents\context-vault\bin\install-contextvault.ps1" -DryRun
 ```
 
 Overwrite existing ContextVault command/skill files only when intentional:
