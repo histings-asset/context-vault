@@ -1,5 +1,7 @@
 # ContextVault
 
+[中文说明](README.zh-CN.md)
+
 A clean Markdown + Git memory vault for AI agents.
 
 ContextVault gives Codex, Claude Code, and other AI agents a durable place to store project context, decisions, workflows, people notes, references, and follow-up actions without locking you into a database or a specific AI client.
