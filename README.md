@@ -47,7 +47,23 @@ claude/commands/          Claude Code slash command source
 
 ## Install
 
-Clone the vault:
+### Prerequisites
+
+- Git
+- Bash
+- `rg` / ripgrep for faster search. `myv search` falls back to `grep` if `rg` is unavailable.
+
+### Important: choose where your private memory lives
+
+This repository is a public template. A real memory vault may contain project state, team preferences, people notes, and follow-up actions. Do not push personal or company memory to a public repository unless you intentionally want it public.
+
+Recommended options:
+
+- Keep the vault local only.
+- Fork or copy it into a private repository.
+- Change `origin` before using `myv sync`.
+
+Clone the template:
 
 ```bash
 mkdir -p ~/Documents
@@ -65,6 +81,14 @@ myv codex
 myv claude
 ```
 
+If you already have Codex or Claude skills/commands with the same names, preview first:
+
+```bash
+~/Documents/context-vault/bin/install-contextvault --dry-run
+```
+
+Use `--force` to overwrite existing files intentionally, or `--uninstall` to remove files installed by this checkout.
+
 ## Use With Agents
 
 In Codex or Claude, say:
@@ -80,6 +104,44 @@ Use my memory vault.
 ```
 
 The agent should read `AGENTS.md`, then `INDEX.md`, then only task-relevant files.
+
+## 5 Minute Quickstart
+
+1. Create your first project note:
+
+   ```bash
+   cp templates/project.md projects/my-project.md
+   ```
+
+2. Fill in purpose, location, current state, and next actions.
+3. Ask your agent:
+
+   ```text
+   Use ContextVault for this project.
+   ```
+
+4. At the end of meaningful work, ask the agent to update durable memory and commit the vault changes.
+
+## Useful Commands
+
+```bash
+myv                 # path, git status, and agent prompt
+myv path            # print vault path
+myv status          # git status
+myv index           # print routing index
+myv search <query>  # search Markdown notes
+myv new             # recently changed files
+myv log             # recent commits
+myv sync            # pull then push, with safety checks
+```
+
+## Development
+
+Run the smoke test before changing scripts:
+
+```bash
+test/smoke.sh
+```
 
 ## Principles
 

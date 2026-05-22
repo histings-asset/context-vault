@@ -7,7 +7,7 @@ Keep this file short. Move project-specific tasks into `projects/` once a projec
 ## Active
 
 - [ ] Customize this vault for your first real project.
-- [ ] Install ContextVault locally with `bin/install-contextvault`.
+- [ ] Add CI once the repository is ready for public contribution.
 
 ## Waiting
 
@@ -15,4 +15,6 @@ Keep this file short. Move project-specific tasks into `projects/` once a projec
 
 ## Done
 
+- [x] Harden public-template docs, install safety, sync safety, and smoke tests.
+- [x] Install ContextVault locally with `bin/install-contextvault`.
 - [x] Initialize clean ContextVault.

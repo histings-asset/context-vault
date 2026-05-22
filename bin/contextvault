@@ -54,7 +54,7 @@ Usage:
   myv search <query>       Search Markdown files
   myv new [N|all]          List recently changed files, default 5
   myv log                  Show recent commits
-  myv sync                 Pull --ff-only then push
+  myv sync                 Pull --ff-only then push, with safety checks
   myv codex                Print Codex prompt
   myv claude               Print Claude prompt
   myv repo                 Print remote URL
@@ -144,6 +144,58 @@ print_new_files() {
     }
 }
 
+search_markdown() {
+  local query="$1"
+
+  if command -v rg >/dev/null 2>&1; then
+    rg -n --glob '*.md' -- "$query" "$VAULT"
+  else
+    find "$VAULT" -name '*.md' -type f -print0 |
+      xargs -0 grep -n -- "$query"
+  fi
+}
+
+require_git_vault() {
+  if ! git -C "$VAULT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "ContextVault sync requires a Git checkout: $VAULT" >&2
+    exit 1
+  fi
+}
+
+sync_vault() {
+  require_git_vault
+
+  local branch
+  branch="$(git -C "$VAULT" branch --show-current)"
+  if [[ -z "$branch" ]]; then
+    echo "Refusing to sync while HEAD is detached." >&2
+    exit 1
+  fi
+
+  if [[ -n "$(git -C "$VAULT" status --porcelain)" ]]; then
+    echo "Refusing to sync with uncommitted changes." >&2
+    echo "Commit or stash vault changes first." >&2
+    exit 1
+  fi
+
+  if [[ "$REMOTE" == *"github.com/histings-asset/context-vault"* && "${CONTEXTVAULT_ALLOW_PUBLIC_SYNC:-}" != "1" ]]; then
+    cat >&2 <<EOF
+Refusing to push to the public template remote:
+  $REMOTE
+
+For a real memory vault, use a private remote or local-only checkout.
+Set CONTEXTVAULT_ALLOW_PUBLIC_SYNC=1 only if you intentionally want to sync here.
+EOF
+    exit 1
+  fi
+
+  echo "Syncing $VAULT"
+  echo "Branch: $branch"
+  echo "Remote: $REMOTE"
+  git -C "$VAULT" pull --ff-only
+  git -C "$VAULT" push
+}
+
 cmd="${1:-default}"
 arg="${2:-}"
 
@@ -173,7 +225,7 @@ case "$cmd" in
       echo "Usage: myv search <query>" >&2
       exit 2
     fi
-    rg -n --glob '*.md' -- "$arg" "$VAULT"
+    search_markdown "$arg"
     ;;
   new|--new|-n)
     print_new_files "$arg"
@@ -182,8 +234,7 @@ case "$cmd" in
     git -C "$VAULT" log --oneline --decorate -10
     ;;
   sync)
-    git -C "$VAULT" pull --ff-only
-    git -C "$VAULT" push
+    sync_vault
     ;;
   codex|prompt)
     print_prompt

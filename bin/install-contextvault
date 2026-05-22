@@ -3,6 +3,48 @@ set -euo pipefail
 
 script_dir="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 vault="$(cd "$script_dir/.." && pwd)"
+dry_run=0
+force=0
+uninstall=0
+
+usage() {
+  cat <<'EOF'
+install-contextvault - install ContextVault commands and agent integrations
+
+Usage:
+  bin/install-contextvault [--dry-run] [--force] [--uninstall]
+
+Options:
+  --dry-run    Print planned actions without changing files
+  --force      Overwrite existing command, skill, and command files
+  --uninstall  Remove files installed by this checkout when they still match
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dry-run)
+      dry_run=1
+      ;;
+    --force)
+      force=1
+      ;;
+    --uninstall)
+      uninstall=1
+      ;;
+    help|--help|-h)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $1" >&2
+      echo >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
 
 if [[ ! -f "$vault/AGENTS.md" || ! -f "$vault/INDEX.md" ]]; then
   echo "Run this from a ContextVault checkout." >&2
@@ -36,14 +78,117 @@ bin_dir="$(choose_bin_dir)"
 codex_skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/context-vault"
 claude_skill_dir="${CLAUDE_HOME:-$HOME/.claude}/skills/context-vault"
 claude_command_dir="${CLAUDE_HOME:-$HOME/.claude}/commands"
+failed=0
 
-mkdir -p "$bin_dir" "$codex_skill_dir" "$claude_skill_dir" "$claude_command_dir"
-ln -sfn "$vault/bin/contextvault" "$bin_dir/contextvault"
-ln -sfn "$vault/bin/myv" "$bin_dir/myv"
-cp "$vault/codex/skills/context-vault/SKILL.md" "$codex_skill_dir/SKILL.md"
-cp "$vault/claude/skills/context-vault/SKILL.md" "$claude_skill_dir/SKILL.md"
-cp "$vault/claude/commands/contextvault.md" "$claude_command_dir/contextvault.md"
-cp "$vault/claude/commands/myv.md" "$claude_command_dir/myv.md"
+run() {
+  if [[ "$dry_run" -eq 1 ]]; then
+    printf 'DRY RUN:'
+    printf ' %q' "$@"
+    printf '\n'
+  else
+    "$@"
+  fi
+}
+
+ensure_parent() {
+  run mkdir -p "$(dirname "$1")"
+}
+
+install_link() {
+  local src="$1"
+  local dest="$2"
+
+  ensure_parent "$dest"
+
+  if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
+    echo "Already installed: $dest"
+    return
+  fi
+
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    if [[ "$force" -eq 1 ]]; then
+      run rm -rf "$dest"
+    else
+      echo "Refusing to overwrite existing file: $dest" >&2
+      echo "Use --force to overwrite or --dry-run to preview." >&2
+      failed=1
+      return
+    fi
+  fi
+
+  run ln -s "$src" "$dest"
+}
+
+install_file() {
+  local src="$1"
+  local dest="$2"
+
+  ensure_parent "$dest"
+
+  if [[ -f "$dest" ]] && cmp -s "$src" "$dest"; then
+    echo "Already installed: $dest"
+    return
+  fi
+
+  if [[ -e "$dest" || -L "$dest" ]]; then
+    if [[ "$force" -eq 1 ]]; then
+      run rm -rf "$dest"
+    else
+      echo "Refusing to overwrite existing file: $dest" >&2
+      echo "Use --force to overwrite or --dry-run to preview." >&2
+      failed=1
+      return
+    fi
+  fi
+
+  run cp "$src" "$dest"
+}
+
+remove_link() {
+  local src="$1"
+  local dest="$2"
+
+  if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
+    run rm "$dest"
+  else
+    echo "Skipping non-matching file: $dest"
+  fi
+}
+
+remove_file_if_matching() {
+  local src="$1"
+  local dest="$2"
+
+  if [[ -f "$dest" ]] && cmp -s "$src" "$dest"; then
+    run rm "$dest"
+  else
+    echo "Skipping non-matching file: $dest"
+  fi
+}
+
+if [[ "$uninstall" -eq 1 ]]; then
+  remove_link "$vault/bin/contextvault" "$bin_dir/contextvault"
+  remove_link "$vault/bin/myv" "$bin_dir/myv"
+  remove_file_if_matching "$vault/codex/skills/context-vault/SKILL.md" "$codex_skill_dir/SKILL.md"
+  remove_file_if_matching "$vault/claude/skills/context-vault/SKILL.md" "$claude_skill_dir/SKILL.md"
+  remove_file_if_matching "$vault/claude/commands/contextvault.md" "$claude_command_dir/contextvault.md"
+  remove_file_if_matching "$vault/claude/commands/myv.md" "$claude_command_dir/myv.md"
+  echo "ContextVault uninstall complete."
+  exit 0
+fi
+
+install_link "$vault/bin/contextvault" "$bin_dir/contextvault"
+install_link "$vault/bin/myv" "$bin_dir/myv"
+install_file "$vault/codex/skills/context-vault/SKILL.md" "$codex_skill_dir/SKILL.md"
+install_file "$vault/claude/skills/context-vault/SKILL.md" "$claude_skill_dir/SKILL.md"
+install_file "$vault/claude/commands/contextvault.md" "$claude_command_dir/contextvault.md"
+install_file "$vault/claude/commands/myv.md" "$claude_command_dir/myv.md"
+
+if [[ "$failed" -ne 0 ]]; then
+  echo >&2
+  echo "Install stopped because one or more target files already exist." >&2
+  exit 1
+fi
 
 if [[ ":$PATH:" != *":$bin_dir:"* ]]; then
   cat <<EOF

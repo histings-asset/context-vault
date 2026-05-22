@@ -2,10 +2,30 @@
 
 ## Install
 
+For a real memory vault, prefer a private repository or local-only checkout. This public repository is a template.
+
 ```bash
 mkdir -p ~/Documents
 git clone https://github.com/histings-asset/context-vault.git ~/Documents/context-vault
 ~/Documents/context-vault/bin/install-contextvault
+```
+
+Preview install actions without changing files:
+
+```bash
+~/Documents/context-vault/bin/install-contextvault --dry-run
+```
+
+Overwrite existing ContextVault command/skill files only when intentional:
+
+```bash
+~/Documents/context-vault/bin/install-contextvault --force
+```
+
+Remove files installed by the current checkout:
+
+```bash
+~/Documents/context-vault/bin/install-contextvault --uninstall
 ```
 
 ## Commands
