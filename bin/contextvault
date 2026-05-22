@@ -43,21 +43,21 @@ REMOTE="$(git -C "$VAULT" remote get-url origin 2>/dev/null || echo "https://git
 
 usage() {
   cat <<'EOF'
-contextvault / cvault - Markdown memory vault helper
+contextvault / myv - Markdown memory vault helper
 
 Usage:
-  cvault                      Show path, git status, and prompt
-  cvault path                 Print vault path
-  cvault open                 Open vault in Finder
-  cvault status               Show git status
-  cvault index                Print INDEX.md
-  cvault search <query>       Search Markdown files
-  cvault new [N|all]          List recently changed files, default 5
-  cvault log                  Show recent commits
-  cvault sync                 Pull --ff-only then push
-  cvault codex                Print Codex prompt
-  cvault claude               Print Claude prompt
-  cvault repo                 Print remote URL
+  myv                      Show path, git status, and prompt
+  myv path                 Print vault path
+  myv open                 Open vault in Finder
+  myv status               Show git status
+  myv index                Print INDEX.md
+  myv search <query>       Search Markdown files
+  myv new [N|all]          List recently changed files, default 5
+  myv log                  Show recent commits
+  myv sync                 Pull --ff-only then push
+  myv codex                Print Codex prompt
+  myv claude               Print Claude prompt
+  myv repo                 Print remote URL
 EOF
 }
 
@@ -109,7 +109,7 @@ print_new_files() {
   elif [[ "$selector" =~ ^[0-9]+$ && "$selector" -gt 0 ]]; then
     :
   else
-    echo "Usage: cvault new [N|all]" >&2
+    echo "Usage: myv new [N|all]" >&2
     exit 2
   fi
 
@@ -170,7 +170,7 @@ case "$cmd" in
     ;;
   search)
     if [[ -z "$arg" ]]; then
-      echo "Usage: cvault search <query>" >&2
+      echo "Usage: myv search <query>" >&2
       exit 2
     fi
     rg -n --glob '*.md' -- "$arg" "$VAULT"

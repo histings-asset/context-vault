@@ -2,7 +2,7 @@ Use ContextVault.
 
 Steps:
 
-1. Run or reference `cvault path` to find the vault.
+1. Run or reference `myv path` to find the vault.
 2. Read `AGENTS.md`, `CLAUDE.md` if present, and `INDEX.md`.
 3. Read only task-relevant notes.
 4. Store only durable facts, decisions, preferences, todos, project state, workflow improvements, and useful source links.

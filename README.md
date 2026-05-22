@@ -58,11 +58,11 @@ git clone https://github.com/histings-asset/context-vault.git ~/Documents/contex
 Verify:
 
 ```bash
-cvault status
-cvault index
-cvault search project
-cvault codex
-cvault claude
+myv status
+myv index
+myv search project
+myv codex
+myv claude
 ```
 
 ## Use With Agents

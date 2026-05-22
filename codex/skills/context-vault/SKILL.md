@@ -1,6 +1,6 @@
 ---
 name: context-vault
-description: Use when the user says ContextVault, context-vault, cvault, use my memory vault, use the memory vault, remember this, write this to memory, search memory, update memory, weekly memory review, or asks to persist, retrieve, organize, or maintain durable project/personal/team context in a Markdown Git vault.
+description: Use when the user says ContextVault, context-vault, myv, use my memory vault, use the memory vault, remember this, write this to memory, search memory, update memory, weekly memory review, or asks to persist, retrieve, organize, or maintain durable project/personal/team context in a Markdown Git vault.
 metadata:
   short-description: Use a Markdown Git memory vault
 ---
@@ -14,7 +14,7 @@ Use this skill when the user wants durable memory across sessions.
 Prefer:
 
 ```bash
-cvault path
+myv path
 ```
 
 Fallback:

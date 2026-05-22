@@ -11,17 +11,17 @@ git clone https://github.com/histings-asset/context-vault.git ~/Documents/contex
 ## Commands
 
 ```bash
-cvault path
-cvault status
-cvault index
-cvault search project
-cvault new
-cvault sync
-cvault codex
-cvault claude
+myv path
+myv status
+myv index
+myv search project
+myv new
+myv sync
+myv codex
+myv claude
 ```
 
-`contextvault` is the long command; `cvault` is the short alias.
+`contextvault` is the long command; `myv` is the short alias.
 
 ## Agent Trigger
 
