@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+resolve_script_path() {
+  local source="${BASH_SOURCE[0]}"
+  while [[ -L "$source" ]]; do
+    local dir
+    dir="$(cd -P "$(dirname "$source")" && pwd)"
+    source="$(readlink "$source")"
+    [[ "$source" != /* ]] && source="$dir/$source"
+  done
+  cd -P "$(dirname "$source")" && pwd
+}
+
+find_vault() {
+  if [[ -n "${CONTEXTVAULT_DIR:-}" ]]; then
+    echo "$CONTEXTVAULT_DIR"
+    return
+  fi
+
+  local script_dir
+  script_dir="$(resolve_script_path)"
+
+  local candidate
+  candidate="$(cd "$script_dir/.." && pwd)"
+  if [[ -f "$candidate/AGENTS.md" && -f "$candidate/INDEX.md" ]]; then
+    echo "$candidate"
+    return
+  fi
+
+  candidate="$HOME/Documents/context-vault"
+  if [[ -f "$candidate/AGENTS.md" && -f "$candidate/INDEX.md" ]]; then
+    echo "$candidate"
+    return
+  fi
+
+  echo "ContextVault not found. Set CONTEXTVAULT_DIR=/path/to/context-vault." >&2
+  exit 1
+}
+
+VAULT="$(find_vault)"
+REMOTE="$(git -C "$VAULT" remote get-url origin 2>/dev/null || echo "https://github.com/histings-asset/context-vault")"
+
+usage() {
+  cat <<'EOF'
+contextvault / cvault - Markdown memory vault helper
+
+Usage:
+  cvault                      Show path, git status, and prompt
+  cvault path                 Print vault path
+  cvault open                 Open vault in Finder
+  cvault status               Show git status
+  cvault index                Print INDEX.md
+  cvault search <query>       Search Markdown files
+  cvault new [N|all]          List recently changed files, default 5
+  cvault log                  Show recent commits
+  cvault sync                 Pull --ff-only then push
+  cvault codex                Print Codex prompt
+  cvault claude               Print Claude prompt
+  cvault repo                 Print remote URL
+EOF
+}
+
+print_prompt() {
+  cat <<EOF
+Use $VAULT as my ContextVault memory vault. Read AGENTS.md and INDEX.md first, then read only task-relevant notes. At the end, write back only durable facts, decisions, todos, workflows, and project state.
+EOF
+}
+
+open_vault() {
+  if command -v open >/dev/null 2>&1; then
+    open "$VAULT"
+  elif command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "$VAULT"
+  else
+    echo "$VAULT"
+  fi
+}
+
+file_mtime_line() {
+  local file="$1"
+  local full_path="$VAULT/$file"
+  [[ -f "$full_path" ]] || return 0
+
+  if stat -f '%m' "$full_path" >/dev/null 2>&1; then
+    printf '%s\t%s\n' "$(stat -f '%m' "$full_path")" "$file"
+  else
+    printf '%s\t%s\n' "$(stat -c '%Y' "$full_path")" "$file"
+  fi
+}
+
+today_start_epoch() {
+  local today
+  today="$(date '+%Y-%m-%d')"
+
+  if date -j -f '%Y-%m-%d %H:%M:%S' "$today 00:00:00" '+%s' >/dev/null 2>&1; then
+    date -j -f '%Y-%m-%d %H:%M:%S' "$today 00:00:00" '+%s'
+  else
+    date -d "$today 00:00:00" '+%s'
+  fi
+}
+
+print_new_files() {
+  local selector="${1:-5}"
+  local today_start=""
+
+  if [[ "$selector" == "all" ]]; then
+    today_start="$(today_start_epoch)"
+  elif [[ "$selector" =~ ^[0-9]+$ && "$selector" -gt 0 ]]; then
+    :
+  else
+    echo "Usage: cvault new [N|all]" >&2
+    exit 2
+  fi
+
+  git -C "$VAULT" ls-files -co --exclude-standard -z |
+    while IFS= read -r -d '' file; do
+      file_mtime_line "$file"
+    done |
+    sort -rn |
+    {
+      local printed=0
+      while IFS=$'\t' read -r epoch file; do
+        if [[ "$selector" == "all" ]]; then
+          [[ "$epoch" -ge "$today_start" ]] || continue
+        else
+          [[ "$printed" -lt "$selector" ]] || break
+        fi
+
+        local status
+        status="$(git -C "$VAULT" status --short -- "$file" | sed -n '1s/^\(..\).*/\1/p')"
+        [[ -n "$status" ]] || status="  "
+
+        local display_time
+        if date -r "$epoch" '+%Y-%m-%d %H:%M:%S' >/dev/null 2>&1; then
+          display_time="$(date -r "$epoch" '+%Y-%m-%d %H:%M:%S')"
+        else
+          display_time="$(date -d "@$epoch" '+%Y-%m-%d %H:%M:%S')"
+        fi
+
+        printf '%s  [%s]  %s\n' "$display_time" "$status" "$file"
+        printed=$((printed + 1))
+      done
+    }
+}
+
+cmd="${1:-default}"
+arg="${2:-}"
+
+case "$cmd" in
+  default)
+    echo "ContextVault: $VAULT"
+    echo "GitHub: $REMOTE"
+    echo
+    git -C "$VAULT" status --short --branch
+    echo
+    print_prompt
+    ;;
+  path)
+    echo "$VAULT"
+    ;;
+  open)
+    open_vault
+    ;;
+  status)
+    git -C "$VAULT" status --short --branch
+    ;;
+  index)
+    sed -n '1,220p' "$VAULT/INDEX.md"
+    ;;
+  search)
+    if [[ -z "$arg" ]]; then
+      echo "Usage: cvault search <query>" >&2
+      exit 2
+    fi
+    rg -n --glob '*.md' -- "$arg" "$VAULT"
+    ;;
+  new|--new|-n)
+    print_new_files "$arg"
+    ;;
+  log)
+    git -C "$VAULT" log --oneline --decorate -10
+    ;;
+  sync)
+    git -C "$VAULT" pull --ff-only
+    git -C "$VAULT" push
+    ;;
+  codex|prompt)
+    print_prompt
+    ;;
+  claude)
+    cat <<EOF
+Use $VAULT as my ContextVault memory vault. Read AGENTS.md, INDEX.md, and CLAUDE.md if present, then read only task-relevant notes. At the end, write back only durable facts, decisions, todos, workflows, and project state.
+EOF
+    ;;
+  repo)
+    echo "$REMOTE"
+    ;;
+  help|--help|-h)
+    usage
+    ;;
+  *)
+    echo "Unknown command: $cmd" >&2
+    echo >&2
+    usage >&2
+    exit 2
+    ;;
+esac

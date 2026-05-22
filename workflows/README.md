@@ -1,0 +1,12 @@
+# Workflows
+
+Reusable procedures, prompts, checklists, and operating patterns.
+
+If you paste the same instructions into chat three times, turn them into a workflow.
+
+Current workflows:
+
+- `memory-update.md`
+- `weekly-review.md`
+- `project-splitting.md`
+- `install-and-use.md`

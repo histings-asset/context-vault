@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir="$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+vault="$(cd "$script_dir/.." && pwd)"
+
+if [[ ! -f "$vault/AGENTS.md" || ! -f "$vault/INDEX.md" ]]; then
+  echo "Run this from a ContextVault checkout." >&2
+  exit 1
+fi
+
+choose_bin_dir() {
+  if [[ -n "${CONTEXTVAULT_BIN_DIR:-}" ]]; then
+    echo "$CONTEXTVAULT_BIN_DIR"
+    return
+  fi
+
+  local candidates=(
+    "$HOME/.local/bin"
+    "$HOME/bin"
+    "$HOME/.npm-global/bin"
+  )
+
+  local candidate
+  for candidate in "${candidates[@]}"; do
+    if [[ -d "$candidate" && ":$PATH:" == *":$candidate:"* ]]; then
+      echo "$candidate"
+      return
+    fi
+  done
+
+  echo "$HOME/.local/bin"
+}
+
+bin_dir="$(choose_bin_dir)"
+codex_skill_dir="${CODEX_HOME:-$HOME/.codex}/skills/context-vault"
+claude_skill_dir="${CLAUDE_HOME:-$HOME/.claude}/skills/context-vault"
+claude_command_dir="${CLAUDE_HOME:-$HOME/.claude}/commands"
+
+mkdir -p "$bin_dir" "$codex_skill_dir" "$claude_skill_dir" "$claude_command_dir"
+ln -sfn "$vault/bin/contextvault" "$bin_dir/contextvault"
+ln -sfn "$vault/bin/cvault" "$bin_dir/cvault"
+cp "$vault/codex/skills/context-vault/SKILL.md" "$codex_skill_dir/SKILL.md"
+cp "$vault/claude/skills/context-vault/SKILL.md" "$claude_skill_dir/SKILL.md"
+cp "$vault/claude/commands/contextvault.md" "$claude_command_dir/contextvault.md"
+cp "$vault/claude/commands/cvault.md" "$claude_command_dir/cvault.md"
+
+if [[ ":$PATH:" != *":$bin_dir:"* ]]; then
+  cat <<EOF
+Installed contextvault/cvault to:
+  $bin_dir/contextvault
+  $bin_dir/cvault
+
+But $bin_dir is not in PATH. Add this to your shell config:
+  export PATH="$bin_dir:\$PATH"
+
+EOF
+fi
+
+cat <<EOF
+ContextVault installed.
+
+Vault:
+  $vault
+
+Commands:
+  cvault
+  cvault status
+  cvault index
+  cvault search project
+  contextvault
+
+Codex / Claude:
+  Use ContextVault.
+
+Claude Code:
+  /cvault
+  /contextvault
+EOF
