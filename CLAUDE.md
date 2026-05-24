@@ -1,12 +1,10 @@
 # Claude Instructions
 
-This repository is a ContextVault memory vault.
+This root file is a compatibility entrypoint.
 
-When the user asks to use memory:
+Choose the language tree first:
 
-1. Read `AGENTS.md`.
-2. Read `INDEX.md`.
-3. Read only task-relevant notes.
-4. Store only durable facts, decisions, preferences, follow-ups, project state, workflows, and useful links.
-5. Do not store secrets or sensitive personal data.
-6. Commit meaningful memory changes; push only when asked.
+- English: `en/CLAUDE.md`
+- 简体中文：`zh-CN/CLAUDE.md`
+
+Then read that tree's `AGENTS.md`, `INDEX.md`, and task-relevant notes.

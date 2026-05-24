@@ -57,6 +57,36 @@ function Remove-FileIfMatching {
   }
 }
 
+function Remove-LegacyContextvaultCommand {
+  param([string]$Destination)
+
+  $legacy = @'
+Use ContextVault.
+
+Steps:
+
+1. Run or reference `myv path` to find the vault.
+2. Read root `AGENTS.md` and `CLAUDE.md` if present.
+3. Choose a language tree: `en/` or `zh-CN/`.
+4. Read that tree's `AGENTS.md`, `CLAUDE.md` if present, and `INDEX.md`.
+5. Read only task-relevant notes inside that language tree.
+6. Store only durable facts, decisions, preferences, todos, project state, workflow improvements, and useful source links.
+7. Do not store secrets, credentials, sensitive personal data, unconfirmed guesses, or casual chatter.
+8. If the user supplied arguments, use them as the task:
+
+`$ARGUMENTS`
+'@
+
+  if (Test-Path $Destination) {
+    $actual = (Get-Content $Destination -Raw).TrimEnd() -replace "`r`n", "`n"
+    if ($actual -eq $legacy) {
+      Invoke-Step { Remove-Item $Destination } "remove legacy $Destination"
+    } else {
+      "Skipping non-matching legacy file: $Destination"
+    }
+  }
+}
+
 $BinDir = Get-BinDir
 $CodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE ".codex" }
 $CodexSkillDir = Join-Path $CodexHome "skills\context-vault"
@@ -69,16 +99,17 @@ $Files = @(
   @{ Source = Join-Path $Vault "bin\myv.ps1"; Destination = Join-Path $BinDir "myv.ps1" },
   @{ Source = Join-Path $Vault "bin\contextvault.cmd"; Destination = Join-Path $BinDir "contextvault.cmd" },
   @{ Source = Join-Path $Vault "bin\myv.cmd"; Destination = Join-Path $BinDir "myv.cmd" },
-  @{ Source = Join-Path $Vault "codex\skills\context-vault\SKILL.md"; Destination = Join-Path $CodexSkillDir "SKILL.md" },
-  @{ Source = Join-Path $Vault "claude\skills\context-vault\SKILL.md"; Destination = Join-Path $ClaudeSkillDir "SKILL.md" },
-  @{ Source = Join-Path $Vault "claude\commands\contextvault.md"; Destination = Join-Path $ClaudeCommandDir "contextvault.md" },
-  @{ Source = Join-Path $Vault "claude\commands\myv.md"; Destination = Join-Path $ClaudeCommandDir "myv.md" }
+  @{ Source = Join-Path $Vault "agents\codex\skills\context-vault\SKILL.md"; Destination = Join-Path $CodexSkillDir "SKILL.md" },
+  @{ Source = Join-Path $Vault "agents\claude\skills\context-vault\SKILL.md"; Destination = Join-Path $ClaudeSkillDir "SKILL.md" },
+  @{ Source = Join-Path $Vault "agents\claude\commands\myv.md"; Destination = Join-Path $ClaudeCommandDir "myv.md" },
+  @{ Source = Join-Path $Vault "agents\claude\commands\remember.md"; Destination = Join-Path $ClaudeCommandDir "remember.md" }
 )
 
 if ($Uninstall) {
   foreach ($file in $Files) {
     Remove-FileIfMatching $file.Source $file.Destination
   }
+  Remove-LegacyContextvaultCommand (Join-Path $ClaudeCommandDir "contextvault.md")
   "ContextVault uninstall complete."
   exit 0
 }
@@ -86,6 +117,7 @@ if ($Uninstall) {
 foreach ($file in $Files) {
   Install-File $file.Source $file.Destination
 }
+Remove-LegacyContextvaultCommand (Join-Path $ClaudeCommandDir "contextvault.md")
 
 if (($env:PATH -split ";") -notcontains $BinDir) {
   @"
@@ -116,5 +148,5 @@ Codex / Claude:
 
 Claude Code:
   /myv
-  /contextvault
+  /remember
 "@

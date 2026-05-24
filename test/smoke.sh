@@ -30,18 +30,16 @@ bash -n "$repo/bin/contextvault" "$repo/bin/myv" "$repo/bin/install-contextvault
 [[ -f "$CODEX_HOME/skills/context-vault/SKILL.md" ]]
 [[ -f "$CLAUDE_HOME/skills/context-vault/SKILL.md" ]]
 [[ -f "$CLAUDE_HOME/commands/myv.md" ]]
+[[ -f "$CLAUDE_HOME/commands/remember.md" ]]
+grep -F "Summarize durable context" "$CLAUDE_HOME/commands/remember.md" >/dev/null
 
 myv path | grep -Fx "$repo" >/dev/null
 myv status >/dev/null
 myv index | grep -F "ContextVault Index" >/dev/null
 myv search ContextVault >/dev/null
-myv new >/dev/null
-myv log >/dev/null
-myv repo >/dev/null
 myv doctor --lang en | grep -F "ContextVault doctor" >/dev/null
 CONTEXTVAULT_LANG=zh-CN myv lint | grep -F "ContextVault 规范检查" >/dev/null
-myv codex | grep -F "Use $repo as my ContextVault memory vault" >/dev/null
-myv claude | grep -F "CLAUDE.md" >/dev/null
+myv list projects --lang en | grep -F "Path | Title | Status | Updated | Tags" >/dev/null
 
 sync_out="$tmp/sync.out"
 if myv sync >"$sync_out" 2>&1; then
@@ -58,8 +56,19 @@ init_repo="$tmp/init-vault"
 mkdir -p "$init_repo"
 rsync -a --exclude='.git' "$repo/" "$init_repo/"
 CONTEXTVAULT_DIR="$init_repo" "$repo/bin/contextvault" init "Smoke Project" --lang en >/dev/null
-[[ -f "$init_repo/projects/smoke-project.md" ]]
-grep -F "# Smoke Project" "$init_repo/projects/smoke-project.md" >/dev/null
+[[ -f "$init_repo/en/projects/smoke-project.md" ]]
+grep -F "type: project" "$init_repo/en/projects/smoke-project.md" >/dev/null
+grep -F "# Smoke Project" "$init_repo/en/projects/smoke-project.md" >/dev/null
+CONTEXTVAULT_DIR="$init_repo" "$repo/bin/contextvault" list projects --lang en | grep -F "projects/smoke-project.md | Smoke Project | active" >/dev/null
+CONTEXTVAULT_DIR="$init_repo" "$repo/bin/contextvault" lint --lang en | grep -F "No issues found" >/dev/null
+CONTEXTVAULT_DIR="$init_repo" "$repo/bin/contextvault" init "中文 项目" --lang zh-CN >/dev/null
+[[ -f "$init_repo/zh-CN/项目/中文-项目.md" ]]
+grep -F "type: project" "$init_repo/zh-CN/项目/中文-项目.md" >/dev/null
+grep -F "# 中文 项目" "$init_repo/zh-CN/项目/中文-项目.md" >/dev/null
+CONTEXTVAULT_DIR="$init_repo" "$repo/bin/contextvault" list projects --lang zh-CN | grep -F "项目/中文-项目.md | 中文 项目 | active" >/dev/null
+CONTEXTVAULT_DIR="$init_repo" "$repo/bin/contextvault" lint --lang zh-CN | grep -F "未发现需要处理的问题" >/dev/null
+sed -i.bak 's/type: project/type: potato/' "$init_repo/en/projects/smoke-project.md"
+CONTEXTVAULT_DIR="$init_repo" "$repo/bin/contextvault" lint --lang en | grep -F "invalid type" >/dev/null
 
 if command -v pwsh >/dev/null 2>&1; then
   ps_tmp="$tmp/pwsh"
@@ -78,6 +87,7 @@ if command -v pwsh >/dev/null 2>&1; then
       & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" search ContextVault | Out-Null
       & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" doctor --lang en | Select-String -SimpleMatch "ContextVault doctor" | Out-Null
       & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" lint --lang zh-CN | Select-String -SimpleMatch "ContextVault 规范检查" | Out-Null
+      & "$env:CONTEXTVAULT_BIN_DIR/myv.ps1" list projects --lang en | Select-String -SimpleMatch "Path | Title | Status | Updated | Tags" | Out-Null
       & "$env:CONTEXTVAULT_DIR/bin/install-contextvault.ps1" -Uninstall | Out-Null
     '
 fi

@@ -166,23 +166,54 @@ remove_file_if_matching() {
   fi
 }
 
+remove_legacy_contextvault_command() {
+  local dest="$1"
+  local tmp
+  tmp="$(mktemp)"
+  cat > "$tmp" <<'EOF'
+Use ContextVault.
+
+Steps:
+
+1. Run or reference `myv path` to find the vault.
+2. Read root `AGENTS.md` and `CLAUDE.md` if present.
+3. Choose a language tree: `en/` or `zh-CN/`.
+4. Read that tree's `AGENTS.md`, `CLAUDE.md` if present, and `INDEX.md`.
+5. Read only task-relevant notes inside that language tree.
+6. Store only durable facts, decisions, preferences, todos, project state, workflow improvements, and useful source links.
+7. Do not store secrets, credentials, sensitive personal data, unconfirmed guesses, or casual chatter.
+8. If the user supplied arguments, use them as the task:
+
+`$ARGUMENTS`
+EOF
+
+  if [[ -f "$dest" ]] && cmp -s "$tmp" "$dest"; then
+    run rm "$dest"
+  elif [[ -e "$dest" ]]; then
+    echo "Skipping non-matching legacy file: $dest"
+  fi
+  rm -f "$tmp"
+}
+
 if [[ "$uninstall" -eq 1 ]]; then
   remove_link "$vault/bin/contextvault" "$bin_dir/contextvault"
   remove_link "$vault/bin/myv" "$bin_dir/myv"
-  remove_file_if_matching "$vault/codex/skills/context-vault/SKILL.md" "$codex_skill_dir/SKILL.md"
-  remove_file_if_matching "$vault/claude/skills/context-vault/SKILL.md" "$claude_skill_dir/SKILL.md"
-  remove_file_if_matching "$vault/claude/commands/contextvault.md" "$claude_command_dir/contextvault.md"
-  remove_file_if_matching "$vault/claude/commands/myv.md" "$claude_command_dir/myv.md"
+  remove_file_if_matching "$vault/agents/codex/skills/context-vault/SKILL.md" "$codex_skill_dir/SKILL.md"
+  remove_file_if_matching "$vault/agents/claude/skills/context-vault/SKILL.md" "$claude_skill_dir/SKILL.md"
+  remove_legacy_contextvault_command "$claude_command_dir/contextvault.md"
+  remove_file_if_matching "$vault/agents/claude/commands/myv.md" "$claude_command_dir/myv.md"
+  remove_file_if_matching "$vault/agents/claude/commands/remember.md" "$claude_command_dir/remember.md"
   echo "ContextVault uninstall complete."
   exit 0
 fi
 
 install_link "$vault/bin/contextvault" "$bin_dir/contextvault"
 install_link "$vault/bin/myv" "$bin_dir/myv"
-install_file "$vault/codex/skills/context-vault/SKILL.md" "$codex_skill_dir/SKILL.md"
-install_file "$vault/claude/skills/context-vault/SKILL.md" "$claude_skill_dir/SKILL.md"
-install_file "$vault/claude/commands/contextvault.md" "$claude_command_dir/contextvault.md"
-install_file "$vault/claude/commands/myv.md" "$claude_command_dir/myv.md"
+install_file "$vault/agents/codex/skills/context-vault/SKILL.md" "$codex_skill_dir/SKILL.md"
+install_file "$vault/agents/claude/skills/context-vault/SKILL.md" "$claude_skill_dir/SKILL.md"
+remove_legacy_contextvault_command "$claude_command_dir/contextvault.md"
+install_file "$vault/agents/claude/commands/myv.md" "$claude_command_dir/myv.md"
+install_file "$vault/agents/claude/commands/remember.md" "$claude_command_dir/remember.md"
 
 if [[ "$failed" -ne 0 ]]; then
   echo >&2
@@ -220,5 +251,5 @@ Codex / Claude:
 
 Claude Code:
   /myv
-  /contextvault
+  /remember
 EOF
