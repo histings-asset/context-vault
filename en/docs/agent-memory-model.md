@@ -4,6 +4,17 @@ This guide explains how an AI agent should reason when reading and writing Conte
 
 `AGENTS.md` is the short contract. This file is the deeper operating model.
 
+Before changing context, use the six context engineering fundamentals:
+
+1. Layer: decide whether the information is a rule, task intent, evidence, or durable memory.
+2. Trim: include only what the current task needs.
+3. Compress: summarize long conversations, logs, and tool results before storing them.
+4. Order: keep routing and task-critical instructions easy to find.
+5. Isolate: separate unrelated goals into separate notes or sessions.
+6. Reset: summarize and start fresh when the conversation becomes noisy.
+
+For the full framework, see `context-engineering-principles.md`.
+
 ## Reading Model
 
 1. Read `AGENTS.md`.

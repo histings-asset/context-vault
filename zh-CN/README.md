@@ -2,9 +2,9 @@
 
 [English](../en/README.md)
 
-一个给 AI Agent 使用的 Markdown + Git 长期记忆库。
+一个给 AI Agent 和 context engineering 使用的 Markdown + Git 长期记忆库。
 
-ContextVault 给 Codex、Claude Code 和其他 AI Agent 一个稳定的位置，用来保存项目上下文、决策、工作流、人物偏好、参考资料和后续行动。它不依赖数据库，也不绑定某一个 AI 客户端。
+ContextVault 给 Codex、Claude Code 和其他 AI Agent 一个稳定的位置，用来保存项目上下文、决策、工作流、人物偏好、参考资料和后续行动。它不依赖数据库，也不绑定某一个 AI 客户端。它的操作模型建立在六个 context 工程基本功上：分层、裁剪、压缩、排序、隔离、重置。
 
 它刻意保持简单：
 
@@ -24,6 +24,8 @@ ContextVault 把几类东西分开：
 - **任务**：当前工作和后续行动。
 - **日志**：历史痕迹，不作为默认上下文。
 - **Skills**：安装到 Codex / Claude 的可复用 Agent 行为。
+
+完整操作模型见 [Context 工程原则](文档/Context工程原则.md)。
 
 ## 目录结构
 
@@ -58,6 +60,7 @@ TODO.md                   跨项目行动清单
 收件箱/                    临时记忆候选
 日志/                     每日/每周历史记录
 归档/                  不活跃但仍保留的上下文
+文档/                  操作模型和使用说明
 ```
 
 ## 安装

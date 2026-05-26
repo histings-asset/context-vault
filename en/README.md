@@ -2,9 +2,9 @@
 
 [简体中文](../zh-CN/README.md)
 
-A clean Markdown + Git memory vault for AI agents.
+A clean Markdown + Git memory vault for AI agents and context engineering.
 
-ContextVault gives Codex, Claude Code, and other AI agents a durable place to store project context, decisions, workflows, people notes, references, and follow-up actions without locking you into a database or a specific AI client.
+ContextVault gives Codex, Claude Code, and other AI agents a durable place to store project context, decisions, workflows, people notes, references, and follow-up actions without locking you into a database or a specific AI client. Its operating model is built around six context engineering fundamentals: layer, trim, compress, order, isolate, and reset.
 
 It is intentionally simple:
 
@@ -24,6 +24,8 @@ ContextVault fixes that by separating:
 - **Tasks**: current work and follow-ups.
 - **Logs**: historical trace, not default context.
 - **Skills**: reusable agent behavior installed into Codex/Claude.
+
+For the full operating model, see [Context Engineering Principles](docs/context-engineering-principles.md).
 
 ## Structure
 
@@ -58,6 +60,7 @@ templates/                Copyable note templates
 inbox/                    Temporary memory candidates
 logs/                     Daily/weekly trace
 archive/                  Inactive but preserved context
+docs/                     Operating model and usage guides
 ```
 
 ## Install
