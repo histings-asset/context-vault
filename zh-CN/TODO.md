@@ -6,7 +6,7 @@
 
 ## Active
 
-- [ ] 为第一个真实项目定制这个 vault。
+- [ ] AssetDNA：完成外部文件 -> MySQL 暂存 -> PostgreSQL 事实 -> MySQL T01-T49 的第一条端到端闭环。
 - [ ] 仓库准备好公开协作后补充 CI。
 
 ## Waiting
@@ -15,6 +15,7 @@
 
 ## Done
 
+- [x] 为第一个真实项目 AssetDNA 建立项目记忆入口和固定子文档。
 - [x] 增加按语言分区的 Markdown 文档树。
 - [x] Add bilingual CLI foundation with `init`, `doctor`, and `lint`.
 - [x] Harden public-template docs, install safety, sync safety, and smoke tests.
