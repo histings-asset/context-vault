@@ -7,6 +7,7 @@
 ## Active
 
 - [ ] AssetDNA：完成外部文件 -> MySQL 暂存 -> PostgreSQL 事实 -> MySQL T01-T49 的第一条端到端闭环。
+- [ ] Fuhui Skills：取得富惠测试参数，配置 Visa 调用方鉴权，并完成真实联合测试。
 - [ ] 仓库准备好公开协作后补充 CI。
 
 ## Waiting

@@ -5,6 +5,7 @@
 ## 当前项目
 
 - [AssetDNA](AssetDNA.md) - 支付资产单元与人行非现场监管报表
+- [Fuhui Skills](Fuhui%20Skills.md) - 富惠美元商城面向 Visa Agent 的远程 MCP 服务
 
 ## 标准项目骨架
 
